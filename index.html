@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GEO TAK - Teknik Sepeda Motor V2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Orbitron:wght@700;900&family=Rajdhani:wght@600;700;800&display=swap');
+        
+        :root { font-size: 16px; }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            color: #fff;
+            overflow: hidden;
+            background: linear-gradient(45deg, #0f172a, #1e1b4b, #312e81, #0f172a);
+            background-size: 300% 300%;
+            animation: gradientBG 15s ease infinite; 
+            line-height: 1.6;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        @keyframes gradientBG { 
+            0% { background-position: 0% 50%; } 
+            50% { background-position: 100% 50%; } 
+            100% { background-position: 0% 50%; } 
+        }
+
+        /* UI Optimized */
+        .glass { 
+            background: rgba(15, 23, 42, 0.85); 
+            backdrop-filter: blur(12px); 
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+        }
+        
+        .nav-item { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .nav-item.active { 
+            background: linear-gradient(135deg, #db2777, #9d174d); 
+            color: #fff; transform: scale(1.05); 
+            box-shadow: 0 0 15px rgba(236, 72, 153, 0.5); border: 2px solid #fbcfe8;
+        }
+        
+        .btn-viral { 
+            background: linear-gradient(90deg, #db2777, #7c3aed); 
+            border: 2px solid rgba(255,255,255,0.2); 
+            transition: 0.2s; position: relative; overflow: hidden; 
+            font-weight: 900; letter-spacing: 1px; text-transform: uppercase;
+        }
+        .btn-viral:active { transform: scale(0.95); }
+        .btn-viral:hover { box-shadow: 0 0 20px rgba(219, 39, 119, 0.6); }
+
+        .materi-card {
+            transition: all 0.2s; border: 1px solid rgba(255,255,255,0.1); 
+            background: rgba(255,255,255,0.03); margin-bottom: 10px;
+            border-radius: 12px; cursor: pointer;
+        }
+        .materi-card:hover { background: rgba(255,255,255,0.1); transform: translateX(5px); }
+        .materi-card.active {
+            background: linear-gradient(90deg, rgba(251, 191, 36, 0.2), transparent); 
+            border-left: 4px solid #fbbf24;
+        }
+
+        .input-dark {
+            width: 100%; background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 0.8rem; padding: 0.8rem; color: white; font-size: 1.1rem;
+            transition: border-color 0.3s;
+        }
+        .input-dark:focus { border-color: #38bdf8; outline: none; background: rgba(0,0,0,0.8); }
+
+        /* Game Rakit Styles */
+        .part-item { transition: all 0.2s; }
+        .part-item.selected { background-color: #fbbf24; color: black; transform: scale(1.05); box-shadow: 0 0 10px #fbbf24; border-color: #fff; }
+        .part-item.matched { background-color: #22c55e; color: white; opacity: 0.6; pointer-events: none; }
+        
+        .drop-zone { border: 2px dashed rgba(255,255,255,0.5); background: rgba(0,0,0,0.3); transition: all 0.2s; cursor: pointer; }
+        .drop-zone:hover { background: rgba(56, 189, 248, 0.3); border-color: #38bdf8; }
+        .drop-zone.filled { border: 2px solid #22c55e; background: rgba(34, 197, 94, 0.2); pointer-events: none; color: #4ade80; font-weight: bold; }
+
+        /* Animations */
+        .screen-enter { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .vehicle-track { position: absolute; bottom: 5%; left: -20%; width: 140%; pointer-events: none; z-index: 0; }
+        .anim-moto { animation: driveMoto 6s linear infinite; }
+        @keyframes driveMoto { 0% { transform: translateX(-10vw); } 100% { transform: translateX(120vw); } }
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.3); border-radius: 4px;}
+        ::-webkit-scrollbar-thumb { background: #6366f1; border-radius: 4px; }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col md:flex-row relative bg-black font-rajdhani">
+
+    <!-- MODE SELECT -->
+    <div id="screen-mode-select" class="fixed inset-0 z-[100] bg-slate-900/95 flex items-center justify-center p-4 screen-enter">
+        <div class="max-w-6xl w-full text-center relative">
+            <h1 class="text-6xl md:text-9xl font-orbitron font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 mb-2 drop-shadow-lg">GEO TAK</h1>
+            <p class="text-2xl md:text-3xl text-yellow-400 font-bold mb-12 tracking-[0.3em] uppercase">Teknik Sepeda Motor V2</p>
+            
+            <div class="flex flex-col md:flex-row gap-6 justify-center px-4">
+                <button onclick="playClick(); selectMode('single')" class="glass p-8 hover:border-pink-500 hover:bg-pink-900/30 transition w-full md:w-1/2 group">
+                    <i class="fas fa-user-astronaut text-6xl text-pink-400 mb-4 group-hover:scale-110 transition drop-shadow-[0_0_15px_rgba(244,114,182,0.5)]"></i>
+                    <h2 class="text-3xl font-black text-white">PEMAIN TUNGGAL</h2>
+                    <p class="text-gray-300 mt-2">Belajar Mandiri, Rakit Mesin & Ujian</p>
+                </button>
+                <button onclick="playClick(); selectMode('multi')" class="glass p-8 hover:border-cyan-500 hover:bg-cyan-900/30 transition w-full md:w-1/2 group">
+                    <i class="fas fa-users text-6xl text-cyan-400 mb-4 group-hover:scale-110 transition drop-shadow-[0_0_15px_rgba(34,211,238,0.5)]"></i>
+                    <h2 class="text-3xl font-black text-white">MULTIPEMAIN</h2>
+                    <p class="text-gray-300 mt-2">Bergabung Kelas & Berkompetisi</p>
+                </button>
+            </div>
+            <div class="mt-12">
+                <button onclick="playClick(); nav('leaderboard')" class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-8 py-3 rounded-full shadow-lg border border-white/20 transition">
+                    <i class="fas fa-trophy text-yellow-400 mr-2"></i> LIHAT PAPAN PERINGKAT
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOBBY MULTIPLAYER -->
+    <div id="screen-lobby" class="hidden fixed inset-0 z-[90] bg-black/95 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="glass max-w-2xl w-full p-8 border border-cyan-500 relative screen-enter">
+            <button onclick="playClick(); document.getElementById('screen-lobby').classList.add('hidden'); document.getElementById('screen-mode-select').classList.remove('hidden')" class="absolute top-4 right-4 bg-red-600 text-white w-8 h-8 rounded-full font-black flex items-center justify-center hover:bg-red-500">X</button>
+            
+            <h2 class="text-3xl font-black text-white mb-2 text-center text-cyan-400"><i class="fas fa-network-wired"></i> MASUK KELAS</h2>
+            <p class="text-center text-gray-400 mb-6 text-sm">Masukkan Kode Ruangan yang diberikan oleh Guru.</p>
+
+            <div class="bg-cyan-900/20 p-4 rounded-xl border border-cyan-500/30 mb-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="text-xs font-bold text-cyan-300 ml-1">KODE RUANGAN</label>
+                    <input type="text" id="lobby-room" placeholder="Contoh: KELAS12" class="input-dark text-center font-bold uppercase">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-red-400 ml-1">KATA SANDI (Bawaan: 12345)</label>
+                    <input type="password" id="lobby-pass" placeholder="******" class="input-dark text-center font-bold">
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-3">
+                <h3 class="text-lg font-bold text-pink-400 mb-1 border-b border-white/10 pb-1">DATA DIRI</h3>
+                <input type="text" id="lobby-name" class="input-dark" placeholder="Nama Lengkap">
+                <div class="flex gap-2">
+                    <input type="text" id="lobby-class" class="input-dark flex-1" placeholder="Kelas (Wajib)">
+                    <input type="text" id="lobby-school" class="input-dark flex-1" placeholder="Sekolah">
+                </div>
+                <button onclick="playClick(); joinLobby()" class="btn-viral w-full py-3 rounded-xl text-xl font-black mt-4 shadow-[0_0_15px_rgba(34,211,238,0.3)]">
+                    MASUK KELAS <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MINI QUIZ POPUP -->
+    <div id="mini-quiz-modal" class="hidden fixed inset-0 z-[80] bg-black/80 flex items-center justify-center p-6 backdrop-blur-sm">
+        <div class="glass max-w-xl w-full p-8 border-2 border-yellow-400 relative text-center screen-enter">
+            <div class="absolute -top-5 left-1/2 transform -translate-x-1/2 bg-yellow-500 text-black font-black px-6 py-1 rounded-full text-sm">
+                <span id="mq-type">KUIS CEPAT</span>
+            </div>
+            <h3 class="text-2xl font-bold text-white mt-4 mb-6 leading-snug" id="mq-question">Pertanyaan...</h3>
+            <div id="mq-options" class="grid grid-cols-1 gap-3"></div>
+            <div id="mq-feedback" class="hidden mt-4 font-black text-xl"></div>
+        </div>
+    </div>
+
+    <!-- LEADERBOARD -->
+    <div id="screen-leaderboard" class="hidden fixed inset-0 z-[95] bg-slate-900/95 flex flex-col items-center justify-center p-4">
+        <div class="glass w-full max-w-7xl h-[90vh] flex flex-col relative border border-purple-500 screen-enter">
+            <button onclick="playClick(); document.getElementById('screen-leaderboard').classList.add('hidden')" class="absolute top-4 right-4 bg-red-600 hover:bg-red-500 text-white w-10 h-10 rounded-full font-black text-lg z-20 flex items-center justify-center">X</button>
+            <div class="p-6 border-b border-white/10 flex flex-col md:flex-row justify-between items-center bg-black/40 gap-4">
+                <div>
+                    <h2 class="text-2xl font-black text-white"><i class="fas fa-chart-bar text-yellow-400 mr-2"></i> REKAPITULASI NILAI KELAS</h2>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="playClick(); verifyTeacherDownload('copy')" class="bg-blue-600 hover:bg-blue-500 px-4 py-2 rounded-lg font-bold text-sm flex items-center gap-2"><i class="fas fa-copy"></i> SALIN</button>
+                    <button onclick="playClick(); verifyTeacherDownload('xls')" class="bg-green-600 hover:bg-green-500 px-4 py-2 rounded-lg font-bold text-sm flex items-center gap-2"><i class="fas fa-file-excel"></i> EXCEL</button>
+                </div>
+            </div>
+            <div class="flex-1 overflow-auto p-0">
+                <table class="w-full text-left text-white text-sm">
+                    <thead class="bg-slate-800 sticky top-0 font-bold uppercase text-xs">
+                        <tr>
+                            <th class="p-3">Nama</th><th class="p-3">Kelas</th>
+                            <th class="p-3 text-center text-blue-300">L1 (Materi)</th>
+                            <th class="p-3 text-center text-yellow-300">L2 (CVT)</th>
+                            <th class="p-3 text-center text-green-300">L3 (Rakit)</th>
+                            <th class="p-3 text-center text-purple-300">L4 (Sim)</th>
+                            <th class="p-3 text-center bg-pink-800">L5 (Ujian)</th>
+                            <th class="p-3 text-center bg-indigo-800">TOTAL</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-body" class="divide-y divide-white/5 text-sm"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM MODAL (Pengganti Alert/Prompt bawaan peramban) -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-[200] bg-black/90 flex items-center justify-center p-4 backdrop-blur-sm transition-opacity">
+        <div class="glass max-w-sm w-full p-6 text-center border-t-4 border-cyan-500 transform transition-transform scale-95" id="custom-modal-box">
+            <h3 class="text-xl font-black text-white mb-2" id="cm-title">Pemberitahuan</h3>
+            <p class="text-gray-300 text-sm mb-6" id="cm-desc">Pesan...</p>
+            <div id="cm-input-container" class="hidden mb-4">
+                <input type="password" id="cm-input" class="input-dark text-center font-bold" placeholder="Masukkan Password">
+            </div>
+            <div class="flex gap-2 justify-center" id="cm-btns">
+                <button id="cm-btn-ok" class="btn-viral px-6 py-2 rounded-lg font-bold text-sm w-full">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SIDEBAR NAV -->
+    <nav class="w-full md:w-20 glass flex md:flex-col justify-between p-2 z-50 order-2 md:order-1 m-2 bg-black/40 border-r border-white/10 shrink-0">
+        <div class="hidden md:flex justify-center mt-2 mb-4"><i class="fas fa-motorcycle text-3xl text-pink-500 animate-pulse"></i></div>
+        <div class="flex md:flex-col gap-2 h-full md:h-auto justify-center w-full">
+            <button onclick="nav('home')" id="btn-home" class="nav-item active p-2 rounded-xl flex flex-col items-center flex-1 md:flex-none"><i class="fas fa-home text-xl mb-1"></i><span class="text-[9px] font-bold">BERANDA</span></button>
+            <button onclick="nav('materi')" id="btn-materi" class="nav-item p-2 rounded-xl flex flex-col items-center flex-1 md:flex-none text-white/60"><i class="fas fa-book-open text-xl mb-1"></i><span class="text-[9px] font-bold">MATERI</span></button>
+            <button onclick="nav('rakit')" id="btn-rakit" class="nav-item p-2 rounded-xl flex flex-col items-center flex-1 md:flex-none text-white/60"><i class="fas fa-tools text-xl mb-1"></i><span class="text-[9px] font-bold">RAKIT</span></button>
+            <button onclick="nav('sim')" id="btn-sim" class="nav-item p-2 rounded-xl flex flex-col items-center flex-1 md:flex-none text-white/60"><i class="fas fa-tachometer-alt text-xl mb-1"></i><span class="text-[9px] font-bold">SIMULASI</span></button>
+            <button onclick="nav('ujian')" id="btn-ujian" class="nav-item p-2 rounded-xl flex flex-col items-center flex-1 md:flex-none text-white/60"><i class="fas fa-graduation-cap text-xl mb-1"></i><span class="text-[9px] font-bold">UJIAN</span></button>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 relative order-1 md:order-2 overflow-hidden flex flex-col">
+        <!-- HEADER -->
+        <header class="h-16 flex items-center justify-between px-4 md:px-6 z-40 bg-black/20 backdrop-blur-md m-2 rounded-xl border border-white/10 shrink-0">
+            <div class="flex items-center gap-3">
+                <div class="bg-pink-600 text-white text-xs font-bold px-2 py-1 rounded">V2</div>
+                <h1 class="text-xl md:text-2xl font-orbitron font-black text-white tracking-wider">GEO TAK</h1>
+            </div>
+            <div id="user-badge" class="hidden flex items-center gap-3 bg-black/40 px-3 py-1.5 rounded-full border border-cyan-500/50">
+                <div class="text-right hidden md:block">
+                    <div id="display-name" class="font-bold text-white uppercase text-xs truncate max-w-[100px]">Player</div>
+                    <div class="text-[10px] text-yellow-400">Pts: <span id="sc-total">0</span></div>
+                </div>
+                <i class="fas fa-user-circle text-2xl text-cyan-400"></i>
+            </div>
+        </header>
+
+        <div class="flex-1 relative p-2 md:p-3 overflow-hidden">
+            
+            <!-- HOME SCREEN -->
+            <div id="screen-home" class="screen absolute inset-0 flex items-center justify-center z-50 screen-enter">
+                <div class="vehicle-track"><i class="fas fa-motorcycle text-5xl text-cyan-400 absolute top-10 anim-moto opacity-30 drop-shadow-[0_0_10px_rgba(34,211,238,0.8)]"></i></div>
+                
+                <div class="glass p-6 md:p-8 max-w-4xl w-full flex flex-col md:flex-row gap-6 bg-black/60 border-t-4 border-pink-500 z-10 mx-2">
+                    <div class="flex-1">
+                        <h2 class="text-3xl md:text-5xl font-black mb-2 text-transparent bg-clip-text bg-gradient-to-r from-white to-pink-400">SELAMAT DATANG!</h2>
+                        <p class="text-sm md:text-base text-gray-300 mb-4 border-l-4 border-blue-500 pl-3">Platform pembelajaran interaktif Teknik Sepeda Motor Generasi ke-2.</p>
+                        
+                        <div class="grid grid-cols-2 gap-2 text-xs font-bold bg-white/5 p-3 rounded-xl mb-4">
+                            <div class="flex items-center gap-2"><div class="w-6 h-6 rounded-full bg-blue-900 flex items-center justify-center text-blue-300">L1</div> Materi Mesin & Bahan Bakar</div>
+                            <div class="flex items-center gap-2"><div class="w-6 h-6 rounded-full bg-yellow-900 flex items-center justify-center text-yellow-300">L2</div> Transmisi CVT</div>
+                            <div class="flex items-center gap-2"><div class="w-6 h-6 rounded-full bg-green-900 flex items-center justify-center text-green-300">L3</div> Permainan Merakit Komponen</div>
+                            <div class="flex items-center gap-2"><div class="w-6 h-6 rounded-full bg-purple-900 flex items-center justify-center text-purple-300">L4</div> Simulasi Interaktif</div>
+                        </div>
+                    </div>
+                    
+                    <div class="w-full md:w-80 bg-slate-900/80 p-5 rounded-xl border border-white/10 flex flex-col gap-3">
+                        <h3 class="text-lg font-black text-center text-pink-400 mb-1">DATA DIRI SISWA</h3>
+                        <input type="text" id="inp-name" class="input-dark text-sm" placeholder="Nama Lengkap">
+                        <div class="flex gap-2">
+                            <input type="text" id="inp-class" class="input-dark text-sm flex-1 bg-indigo-900/30 border-indigo-500" placeholder="Kelas">
+                            <input type="text" id="inp-school" class="input-dark text-sm flex-1" placeholder="Sekolah">
+                        </div>
+                        <button onclick="playClick(); login()" class="btn-viral w-full py-3 rounded-xl font-bold mt-2 text-sm"><i class="fas fa-play mr-2"></i> MULAI BELAJAR</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MATERI SCREEN (L1 & L2) -->
+            <div id="screen-materi" class="screen hidden absolute inset-0 flex flex-col md:flex-row gap-3 screen-enter p-2">
+                <div class="flex-1 glass relative bg-slate-900 overflow-hidden rounded-xl border border-white/10 flex items-center justify-center">
+                    <canvas id="materiCanvas" class="w-full h-full object-contain max-h-[60vh] md:max-h-none"></canvas>
+                    <div class="absolute top-4 left-4 bg-black/60 px-3 py-1 rounded-lg border border-white/20 backdrop-blur-sm">
+                        <span class="text-yellow-400 font-bold text-sm tracking-widest" id="viz-mode">4-TAK SOHC</span>
+                    </div>
+                    <button onclick="playClick(); toggleTTS()" id="btn-tts" class="absolute top-4 right-4 bg-slate-800 border border-slate-600 text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-2 hover:bg-slate-700">
+                        <i class="fas fa-volume-up text-green-400" id="tts-icon"></i> <span id="tts-text">SUARA ON</span>
+                    </button>
+                </div>
+                
+                <div class="w-full md:w-[24rem] glass p-4 flex flex-col bg-slate-900/90 rounded-xl overflow-y-auto border-t-4 md:border-t-0 md:border-l-4 border-blue-500 shrink-0">
+                    <h3 class="text-xl font-black text-white mb-3">MATERI PEMBELAJARAN</h3>
+                    
+                    <div class="flex flex-wrap gap-1 mb-4 bg-black/30 p-1 rounded-lg">
+                        <button onclick="playClick(); setMateriTopic('4t')" id="tab-4t" class="flex-1 py-1.5 rounded-md bg-blue-600 font-bold text-xs shadow active-tab transition">4-TAK</button>
+                        <button onclick="playClick(); setMateriTopic('2t')" id="tab-2t" class="flex-1 py-1.5 rounded-md bg-transparent text-gray-400 font-bold text-xs transition">2-TAK</button>
+                        <button onclick="playClick(); setMateriTopic('fuel')" id="tab-fuel" class="flex-1 py-1.5 rounded-md bg-transparent text-gray-400 font-bold text-xs transition">BAHAN BAKAR</button>
+                        <button onclick="playClick(); setMateriTopic('cvt')" id="tab-cvt" class="flex-1 py-1.5 rounded-md bg-transparent text-yellow-500 font-bold text-xs border border-yellow-500/30 transition">CVT</button>
+                    </div>
+
+                    <p class="text-xs text-blue-300 mb-3 bg-blue-900/20 p-2 rounded"><i class="fas fa-info-circle"></i> Klik kartu di bawah ini untuk melihat animasi & menjawab kuis berpoin.</p>
+
+                    <div id="content-4t" class="space-y-2">
+                        <div onclick="playClick(); triggerMateriQuiz('4t', 0)" class="materi-card p-3"><strong class="text-blue-300 text-sm">1. Langkah Hisap (Intake)</strong><span class="text-gray-400 text-[10px] block mt-1">Katup masuk terbuka, campuran bahan bakar masuk.</span></div>
+                        <div onclick="playClick(); triggerMateriQuiz('4t', 1)" class="materi-card p-3"><strong class="text-yellow-300 text-sm">2. Langkah Kompresi (Compression)</strong><span class="text-gray-400 text-[10px] block mt-1">Kedua katup tertutup, piston memadatkan gas.</span></div>
+                        <div onclick="playClick(); triggerMateriQuiz('4t', 2)" class="materi-card p-3"><strong class="text-red-400 text-sm">3. Langkah Usaha (Power)</strong><span class="text-gray-400 text-[10px] block mt-1">Busi memercikkan api, ledakan mendorong piston.</span></div>
+                        <div onclick="playClick(); triggerMateriQuiz('4t', 3)" class="materi-card p-3"><strong class="text-gray-300 text-sm">4. Langkah Buang (Exhaust)</strong><span class="text-gray-400 text-[10px] block mt-1">Katup buang terbuka, gas sisa dikeluarkan.</span></div>
+                    </div>
+                    
+                    <div id="content-2t" class="space-y-2 hidden">
+                        <div onclick="playClick(); triggerMateriQuiz('2t', 0)" class="materi-card p-3"><strong class="text-orange-300 text-sm">Langkah Piston ke Bawah</strong><span class="text-gray-400 text-[10px] block mt-1">Terjadi ekspansi (usaha) dan pembilasan gas baru.</span></div>
+                        <div onclick="playClick(); triggerMateriQuiz('2t', 1)" class="materi-card p-3"><strong class="text-purple-300 text-sm">Langkah Piston ke Atas</strong><span class="text-gray-400 text-[10px] block mt-1">Terjadi kompresi di silinder dan isapan di karter.</span></div>
+                    </div>
+                    
+                    <div id="content-fuel" class="space-y-2 hidden">
+                         <div onclick="playClick(); triggerMateriQuiz('fuel', 0)" class="materi-card p-3"><strong class="text-yellow-300 text-sm">Sistem Karburator</strong><span class="text-gray-400 text-[10px] block mt-1">Sistem mekanis. Bahan bakar terisap karena efek kevakuman (Venturi).</span></div>
+                         <div onclick="playClick(); triggerMateriQuiz('fuel', 1)" class="materi-card p-3"><strong class="text-blue-300 text-sm">Sistem Injeksi (EFI)</strong><span class="text-gray-400 text-[10px] block mt-1">Sistem elektronik. Penyemprotan bahan bakar diatur oleh ECU.</span></div>
+                    </div>
+
+                    <div id="content-cvt" class="space-y-2 hidden">
+                         <div onclick="playClick(); triggerMateriQuiz('cvt', 0)" class="materi-card p-3 border-yellow-500/30"><strong class="text-yellow-400 text-sm">Putaran Rendah (Idle)</strong><span class="text-gray-400 text-[10px] block mt-1">Puli depan mengecil, puli belakang membesar. Menghasilkan torsi kuat.</span></div>
+                         <div onclick="playClick(); triggerMateriQuiz('cvt', 1)" class="materi-card p-3 border-yellow-500/30"><strong class="text-green-400 text-sm">Putaran Tinggi (Top Speed)</strong><span class="text-gray-400 text-[10px] block mt-1">Roller menekan sehingga puli depan membesar dan puli belakang mengecil.</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GAME RAKIT (L3) -->
+            <div id="screen-rakit" class="screen hidden absolute inset-0 flex flex-col p-2 md:p-4 screen-enter">
+                <div class="glass w-full h-full flex flex-col md:flex-row gap-4 p-4 border border-green-500/50 bg-slate-900 rounded-2xl">
+                    
+                    <div class="w-full md:w-1/3 flex flex-col gap-3">
+                        <div class="bg-black/40 p-4 rounded-xl border border-white/10 text-center">
+                            <h2 class="text-2xl font-black text-green-400 mb-1">PERMAINAN MERAKIT MESIN</h2>
+                            <p class="text-xs text-gray-400">Pilih komponen di bawah ini, lalu klik pada area mesin yang sesuai!</p>
+                            <div class="mt-2 text-xl font-bold text-white">SKOR: <span id="rakit-score" class="text-yellow-400">0</span>/50</div>
+                        </div>
+                        
+                        <div class="flex-1 bg-black/20 p-3 rounded-xl border border-white/5 overflow-y-auto">
+                            <h3 class="text-sm font-bold text-white mb-2 border-b border-white/10 pb-1">KOMPONEN YANG TERSEDIA</h3>
+                            <div id="parts-container" class="flex flex-col gap-2">
+                                <!-- Generated by JS with updated nice SVGs -->
+                            </div>
+                        </div>
+                        
+                        <button onclick="playClick(); resetRakit()" class="bg-slate-700 hover:bg-slate-600 text-white text-sm font-bold py-2 rounded-lg transition"><i class="fas fa-undo"></i> Ulangi Permainan</button>
+                    </div>
+
+                    <div class="flex-1 relative bg-black/50 rounded-xl border border-white/10 flex items-center justify-center overflow-hidden" id="rakit-board">
+                        <!-- Blueprint Engine Background -->
+                        <div class="absolute inset-0 opacity-20 pointer-events-none flex items-center justify-center" style="background-image: radial-gradient(#38bdf8 1px, transparent 1px); background-size: 20px 20px;"></div>
+                        
+                        <!-- Drawing Area -->
+                        <canvas id="rakitCanvas" class="w-full h-full object-contain pointer-events-auto absolute inset-0 cursor-crosshair" onclick="handleRakitClick(event)"></canvas>
+                        
+                        <div id="rakit-tutor" class="absolute top-4 left-0 right-0 text-center pointer-events-none transition-all">
+                            <span class="bg-blue-600/80 px-4 py-2 rounded-full text-xs font-bold shadow-lg animate-pulse text-white">
+                                <i class="fas fa-hand-pointer mr-2"></i> Klik komponen di sebelah kiri, lalu klik pada area putus-putus di gambar mesin!
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SIMULATION (L4) -->
+            <div id="screen-sim" class="screen hidden absolute inset-0 flex flex-col md:flex-row gap-3 screen-enter p-2">
+                <div class="flex-1 glass relative overflow-hidden bg-black border border-white/10 rounded-xl flex items-center justify-center">
+                    <canvas id="simCanvas" class="w-full h-full object-contain"></canvas>
+                    
+                    <div class="absolute top-4 right-4 pointer-events-none z-10">
+                        <div class="bg-slate-900/80 px-4 py-2 rounded-xl border border-cyan-500/50 text-right backdrop-blur-sm">
+                            <div class="text-3xl font-mono font-black text-cyan-400 leading-none" id="rpm-display">0</div>
+                            <div class="text-[9px] uppercase text-gray-400 font-bold tracking-widest mt-1">RPM ENGINE</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="w-full md:w-[22rem] glass p-4 flex flex-col gap-3 bg-slate-900/95 rounded-xl overflow-y-auto border-l-4 border-purple-500 shrink-0">
+                    <h3 class="font-black text-white text-lg border-b border-white/10 pb-2">KENDALI SIMULASI</h3>
+                    
+                    <div class="bg-black/40 p-3 rounded-xl border border-white/5">
+                        <label class="flex justify-between text-xs font-bold text-blue-300 mb-2">
+                            <span>TUAS GAS (THROTTLE)</span><span id="throttle-val" class="text-white">0%</span>
+                        </label>
+                        <input type="range" id="throttle" min="0" max="100" value="0" class="w-full h-3 bg-slate-700 rounded-full appearance-none cursor-pointer accent-pink-500 mb-3">
+                        
+                        <div class="flex gap-2">
+                            <button id="btn-start" onclick="playClick(); toggleEngine()" class="btn-viral flex-1 py-3 rounded-lg font-black text-sm shadow-lg"><i class="fas fa-power-off"></i> START</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-black/20 p-3 rounded-xl border border-white/5 space-y-2">
+                        <div class="text-[10px] text-gray-400 font-bold mb-1 uppercase">Pengaturan Jenis Mesin</div>
+                        <div class="flex gap-1">
+                            <button onclick="playClick(); handleSimButton('4t')" id="btn-mode-4t" class="flex-1 py-1.5 rounded bg-blue-600 font-bold text-[10px] shadow transition">4-TAK</button>
+                            <button onclick="playClick(); handleSimButton('2t')" id="btn-mode-2t" class="flex-1 py-1.5 rounded bg-white/5 text-gray-400 font-bold text-[10px] transition">2-TAK</button>
+                        </div>
+                        <div class="text-[10px] text-gray-400 font-bold mt-2 mb-1 uppercase">Sistem Bahan Bakar</div>
+                        <div class="flex gap-1">
+                            <button onclick="playClick(); handleSimButton('carb')" id="btn-carb" class="flex-1 py-1.5 bg-yellow-600 rounded font-bold text-[10px] shadow transition">KARBURATOR</button>
+                            <button onclick="playClick(); handleSimButton('inj')" id="btn-inj" class="flex-1 py-1.5 bg-white/5 text-gray-400 rounded font-bold text-[10px] transition">INJEKSI EFI</button>
+                        </div>
+                    </div>
+
+                    <div class="mt-auto bg-purple-900/20 p-3 rounded-xl border border-purple-500/30 text-center">
+                        <p class="text-[10px] text-purple-300 mb-2 font-bold leading-tight">Uji pemahaman Anda! Aktifkan Mode Kuis dan klik tombol konfigurasi di atas.</p>
+                        <button id="btn-challenge" onclick="playClick(); toggleChallengeMode()" class="w-full bg-slate-800 border border-slate-600 py-2 rounded-lg font-bold text-xs text-white transition"><i class="fas fa-gamepad text-purple-400"></i> MODE KUIS AKTIF</button>
+                    </div>
+
+                    <div class="flex justify-between gap-2 text-xs font-bold text-gray-300">
+                        <label class="flex-1 flex items-center justify-center gap-2 p-1.5 bg-black/40 rounded border border-white/5 cursor-pointer hover:bg-white/10 transition"><input type="checkbox" id="check-slow" class="accent-purple-500"> Gerak Lambat</label>
+                        <label class="flex-1 flex items-center justify-center gap-2 p-1.5 bg-black/40 rounded border border-white/5 cursor-pointer hover:bg-white/10 transition"><input type="checkbox" id="check-labels" checked class="accent-blue-500"> Label Teks</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- UJIAN (L5) -->
+            <div id="screen-ujian" class="screen hidden absolute inset-0 flex items-center justify-center p-2 screen-enter">
+                
+                <!-- Intro Ujian -->
+                <div id="quiz-intro" class="glass p-8 max-w-2xl w-full text-center border border-white/20 bg-slate-900/90 shadow-2xl">
+                    <div class="w-20 h-20 bg-pink-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-[0_0_20px_rgba(219,39,119,0.5)]">
+                        <i class="fas fa-clipboard-check text-4xl text-white"></i>
+                    </div>
+                    <h2 class="text-3xl font-black mb-3 font-orbitron text-white">UJIAN KOMPETENSI (L5)</h2>
+                    <p class="text-sm text-gray-300 mb-6 px-4">Selesaikan 10 soal evaluasi akhir untuk mengukur tingkat pemahaman Anda dan dapatkan e-Sertifikat kelulusan.</p>
+                    <button onclick="playClick(); startQuiz()" class="btn-viral px-8 py-3 rounded-full font-black text-xl shadow-lg">MULAI UJIAN SEKARANG</button>
+                </div>
+                
+                <!-- Area Ujian -->
+                <div id="quiz-area" class="hidden glass w-full max-w-4xl h-[85vh] flex flex-col rounded-2xl border border-white/10 bg-slate-900/95">
+                    <div class="p-4 md:p-6 border-b border-white/5 flex justify-between items-center bg-black/20">
+                        <span class="text-pink-400 font-bold text-lg">SOAL <span id="q-curr" class="text-white text-xl">1</span>/10</span>
+                        <div class="h-2 w-32 md:w-48 bg-slate-800 rounded-full overflow-hidden"><div id="quiz-progress" class="h-full bg-gradient-to-r from-pink-500 to-purple-500 w-[10%] transition-all duration-300"></div></div>
+                    </div>
+                    <div class="flex-1 p-6 md:p-10 overflow-y-auto flex flex-col justify-center">
+                        <h3 id="q-text" class="text-xl md:text-3xl font-bold mb-8 text-center text-white leading-snug">Memuat Soal...</h3>
+                        <div id="q-opts" class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4 max-w-3xl mx-auto w-full"></div>
+                    </div>
+                </div>
+
+                <!-- Hasil Ujian -->
+                <div id="quiz-result" class="hidden glass p-6 md:p-8 max-w-2xl w-full text-center border-t-4 border-yellow-400 bg-slate-900/95 overflow-y-auto max-h-[95vh]">
+                    <h2 class="text-3xl font-black mb-1 text-white">HASIL AKHIR BELAJAR</h2>
+                    <p class="text-gray-400 text-sm mb-6">Berikut adalah rekapitulasi perolehan poin Anda.</p>
+                    
+                    <div class="grid grid-cols-4 gap-2 mb-6">
+                        <div class="bg-blue-900/30 p-2 rounded-xl border border-blue-500/30">
+                            <div class="text-[10px] text-blue-300 uppercase font-bold">Materi L1</div>
+                            <div class="text-xl font-black text-white" id="res-l1">0</div>
+                        </div>
+                        <div class="bg-yellow-900/30 p-2 rounded-xl border border-yellow-500/30">
+                            <div class="text-[10px] text-yellow-300 uppercase font-bold">CVT L2</div>
+                            <div class="text-xl font-black text-white" id="res-l2">0</div>
+                        </div>
+                        <div class="bg-green-900/30 p-2 rounded-xl border border-green-500/30">
+                            <div class="text-[10px] text-green-300 uppercase font-bold">Rakit L3</div>
+                            <div class="text-xl font-black text-white" id="res-l3">0</div>
+                        </div>
+                        <div class="bg-purple-900/30 p-2 rounded-xl border border-purple-500/30">
+                            <div class="text-[10px] text-purple-300 uppercase font-bold">Sim L4</div>
+                            <div class="text-xl font-black text-white" id="res-l4">0</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-black/40 p-4 rounded-xl border border-white/5 mb-6">
+                        <div class="text-xs text-pink-400 font-bold mb-1">NILAI UJIAN (L5)</div>
+                        <div class="text-4xl font-black text-white" id="res-exam">0</div>
+                    </div>
+
+                    <div class="text-2xl font-bold text-gray-300 mb-1">TOTAL SKOR KESELURUHAN</div>
+                    <div class="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-yellow-600 mb-8 drop-shadow-lg" id="res-total">0</div>
+                    
+                    <button onclick="playClick(); downloadCert('final')" class="w-full bg-gradient-to-r from-yellow-600 to-yellow-500 hover:from-yellow-500 hover:to-yellow-400 text-black font-black py-4 rounded-xl shadow-[0_0_15px_rgba(250,204,21,0.4)] transition transform hover:scale-[1.02] mb-4">
+                        <i class="fas fa-medal text-xl mr-2"></i> UNDUH E-SERTIFIKAT
+                    </button>
+                    
+                    <button onclick="playClick(); nav('leaderboard')" class="text-sm text-cyan-400 hover:text-white underline font-bold"><i class="fas fa-chart-line mr-1"></i> Lihat Peringkat Kelas</button>
+                </div>
+            </div>
+        </div>
+    </main>
+    <canvas id="certCanvas" width="1000" height="700" style="display:none"></canvas>
+
+    <script>
+        /* --- STATE & DATA --- */
+        let leaderboardData = JSON.parse(localStorage.getItem('geoTakTSMLeaderboardV2') || '[]');
+        
+        const state = { 
+            mode: 'single', 
+            isRakitScreen: false,
+            user: {name:'', class:'', school:'', s1:0, s2:0, s3:0, s4:0, s5:0, total:0}, 
+            sim: {running:false, mode:'4t', fuel:'carb', rpm:0, angle:0, slowStart:false, slowCount:0, challengeMode: false}, 
+            materi: {active:false, topic:'4t', fuelView:'carb', angle:0, targetAngle:0, cvtRpm: 1000}, 
+            quiz: {idx:0}, 
+            audio: {ctx:null, osc:null, gain:null, beeper:null},
+            lobby: {room: '', connected: false},
+            rakit: {
+                selectedPart: null, 
+                score: 0, 
+                matchedParts: [],
+                zones: {}, 
+                // SVG baru yang lebih detail sesuai dengan visual komponen
+                parts: [
+                    {id: 'piston', name: 'Piston / Torak', svg: '<svg viewBox="0 0 64 64" class="w-10 h-10 inline-block mr-3 drop-shadow-md"><path d="M16,20 h32 v28 a4,4 0 0,1 -4,4 H20 a4,4 0 0,1 -4,-4 z" fill="#94a3b8"/><rect x="16" y="24" width="32" height="3" fill="#1e293b"/><rect x="16" y="30" width="32" height="3" fill="#1e293b"/><circle cx="32" cy="40" r="5" fill="#475569"/></svg>'},
+                    {id: 'valve', name: 'Klep / Valve', svg: '<svg viewBox="0 0 64 64" class="w-10 h-10 inline-block mr-3 drop-shadow-md"><rect x="30" y="8" width="4" height="36" fill="#cbd5e1"/><path d="M20,44 L44,44 L36,54 H28 z" fill="#cbd5e1"/></svg>'},
+                    {id: 'spark', name: 'Busi / Spark Plug', svg: '<svg viewBox="0 0 64 64" class="w-10 h-10 inline-block mr-3 drop-shadow-md"><rect x="24" y="8" width="16" height="20" fill="#f8fafc"/><rect x="26" y="28" width="12" height="14" fill="#475569"/><path d="M32,42 v8 M28,50 h8" stroke="#94a3b8" stroke-width="3"/><path d="M32,50 l-4,8" stroke="#fbbf24" stroke-width="3"/></svg>'},
+                    {id: 'crank', name: 'Kruk As / Crankshaft', svg: '<svg viewBox="0 0 64 64" class="w-10 h-10 inline-block mr-3 drop-shadow-md"><circle cx="32" cy="32" r="20" fill="#475569"/><circle cx="20" cy="32" r="8" fill="#cbd5e1"/><rect x="32" y="24" width="24" height="16" fill="#475569"/></svg>'},
+                    {id: 'cam', name: 'Noken As / Camshaft', svg: '<svg viewBox="0 0 64 64" class="w-10 h-10 inline-block mr-3 drop-shadow-md"><ellipse cx="32" cy="32" rx="14" ry="24" fill="#64748b"/><circle cx="32" cy="38" r="6" fill="#1e293b"/></svg>'}
+                ]
+            },
+            particles: [] 
+        };
+
+        const TEACHER_PASS = "guru";
+
+        const SIM_QUESTIONS_MAP = {
+            '4t': {q: "Siklus 4-Tak menyelesaikan satu siklus pembakaran penuh dalam berapa putaran kruk as?", opts: ["1 Putaran", "2 Putaran", "4 Putaran", "Setengah Putaran"], a: 1},
+            '2t': {q: "Pada mesin 2-Tak, langkah isap (ke dalam karter) terjadi bersamaan dengan langkah apa?", opts: ["Langkah Buang", "Langkah Usaha", "Langkah Kompresi", "Langkah Bilas"], a: 2},
+            'carb': {q: "Karburator mencampur udara dan bahan bakar dengan memanfaatkan efek?", opts: ["Injeksi Pompa", "Kevakuman (Venturi)", "Elektromagnetik", "Gaya Sentrifugal"], a: 1},
+            'inj': {q: "Komponen elektronik utama yang bertugas mengatur durasi penyemprotan bahan bakar pada injektor adalah?", opts: ["Throttle Body", "Fuel Pump", "ECU / ECM", "Regulator"], a: 2}
+        };
+
+        const MATERI_QUIZ = {
+            '4t': [
+                {q: "Pada Langkah Hisap, bagaimana posisi katup dan arah pergerakan piston?", opts: ["Katup IN Terbuka, Piston Bergerak Turun", "Katup EX Terbuka, Piston Bergerak Naik", "Kedua Katup Tertutup, Piston Diam", "Katup IN Tertutup, Piston Bergerak Turun"], a: 0},
+                {q: "Apa tujuan utama dari Langkah Kompresi?", opts: ["Mendinginkan suhu ruang bakar", "Memadatkan campuran bahan bakar dan udara", "Membuang sisa gas pembakaran", "Melumasi dinding silinder"], a: 1},
+                {q: "Apa yang memicu terjadinya ledakan pada Langkah Usaha (Power)?", opts: ["Pergerakan piston ke bawah", "Terbukanya Katup Buang (EX)", "Percikan bunga api dari busi", "Putaran roda gila (flywheel)"], a: 2},
+                {q: "Ke manakah gas sisa pembakaran didorong pada Langkah Buang?", opts: ["Intake Manifold", "Ruang Engkol (Karter)", "Saluran Buang (Knalpot)", "Filter Udara"], a: 2}
+            ],
+            '2t': [
+                {q: "Pada saat piston bergerak turun di mesin 2-Tak, proses utama apa yang sedang terjadi?", opts: ["Hanya Kompresi", "Usaha dan Pembilasan (Transfer)", "Hanya Isap", "Hanya Buang"], a: 1},
+                {q: "Gas baru dari karter akan naik ke ruang bakar melalui saluran yang disebut?", opts: ["Katup Masuk (Intake Valve)", "Saluran Bilas (Transfer Port)", "Saluran Buang (Exhaust Port)", "Main Jet"], a: 1}
+            ],
+            'fuel': [
+                {q: "Prinsip kerja karburator sepenuhnya mengandalkan sistem mekanis berupa?", opts: ["Sensor Elektronik", "Perbedaan Tekanan Udara (Vakum)", "Program Digital", "Induksi Magnetik"], a: 1},
+                {q: "Apa fungsi utama injektor pada sistem EFI (Electronic Fuel Injection)?", opts: ["Mengisap bahan bakar dari tangki", "Menyemprotkan kabut bahan bakar ke ruang bakar", "Membakar bahan bakar di dalam silinder", "Menyaring kotoran pada bahan bakar"], a: 1}
+            ],
+            'cvt': [
+                {q: "Pada putaran mesin (RPM) rendah (Idle), bagaimana posisi V-Belt pada sistem CVT?", opts: ["Puli Depan Mengecil, Puli Belakang Membesar", "Puli Depan Membesar, Puli Belakang Mengecil", "Kedua Puli Sama Besar", "V-Belt Terlepas"], a: 0},
+                {q: "Komponen apakah pada puli depan yang terlempar keluar akibat gaya sentrifugal untuk menekan puli saat RPM tinggi?", opts: ["Pegas CVT", "Kampas Ganda", "Roller (Weight)", "Mangkok Ganda"], a: 2}
+            ]
+        };
+
+        const EXAM_QUESTIONS = [
+            {q:"Fungsi utama ring piston kompresi adalah?",opts:["Mencegah kebocoran kompresi ke ruang engkol (karter)","Melumasi dinding silinder","Mendinginkan blok mesin","Memantik api busi"],a:0},
+            {q:"Berapa derajat putaran poros engkol (crankshaft) yang dibutuhkan untuk menyelesaikan 1 siklus penuh pada mesin 4-Tak?",opts:["180 Derajat","360 Derajat","720 Derajat","900 Derajat"],a:2},
+            {q:"Campuran bahan bakar yang disebut 'Lean' (Miskin) berarti?",opts:["Kandungan bahan bakar terlalu banyak (boros)","Kandungan bahan bakar lebih sedikit dari rasio udara ideal","Tidak terdapat udara sama sekali","Oli mesin ikut terbakar"],a:1},
+            {q:"Jika celah katup (klep) terlalu rapat, efek negatif apa yang akan timbul?",opts:["Suara mesin menjadi sangat kasar dan berisik","Katup tidak menutup sempurna (terjadi kebocoran kompresi)","Tenaga mesin meningkat drastis","Bahan bakar menjadi sangat irit"],a:1},
+            {q:"Pada mesin 4-Tak, asap knalpot yang berwarna putih tebal biasanya mengindikasikan masalah apa?",opts:["Campuran bahan bakar terlalu boros","Oli mesin ikut masuk dan terbakar di ruang bakar","Pembakaran berlangsung sangat sempurna","Sistem injeksi mengalami kerusakan"],a:1},
+            {q:"Apa fungsi utama dari komponen roller pada sistem transmisi otomatis CVT?",opts:["Menjepit kampas ganda","Memberikan gaya sentrifugal untuk menekan puli depan","Menarik sabuk V-Belt","Berfungsi sebagai peredam getaran mesin"],a:1},
+            {q:"Alat ukur presisi manakah yang digunakan untuk mengukur celah katup (valve clearance)?",opts:["Vernier Caliper (Jangka Sorong)","Mikrometer","Feeler Gauge","Dial Indicator"],a:2},
+            {q:"Sensor TPS (Throttle Position Sensor) pada sepeda motor injeksi bertugas untuk membaca?",opts:["Suhu Mesin","Sudut Bukaan Tuas Gas (Katup Kupu-kupu)","Putaran Kruk As","Kandungan Oksigen pada Knalpot"],a:1},
+            {q:"Apa nama komponen yang menghubungkan antara piston dan poros engkol (kruk as)?",opts:["Noken As (Camshaft)","Batang Torak (Connecting Rod)","Rantai Keteng","Katup (Valve)"],a:1},
+            {q:"Bagian pada puli belakang CVT yang akan mengembang akibat gaya sentrifugal dan bergesekan dengan mangkok (clutch housing) untuk memutar roda adalah?",opts:["Roller","V-Belt","Kampas Kopling Ganda (Centrifugal Clutch)","Gigi Rasio"],a:2}
+        ];
+
+        /* --- AUDIO SYSTEM --- */
+        let ttsEnabled = true;
+        function initAudio(){
+            if(!state.audio.ctx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                state.audio.ctx = new AudioCtx();
+            }
+        }
+        function playClick() {
+            initAudio();
+            if(state.audio.ctx && state.audio.ctx.state === 'running') {
+                const osc = state.audio.ctx.createOscillator();
+                const gain = state.audio.ctx.createGain();
+                osc.type = 'sine'; osc.frequency.setValueAtTime(800, state.audio.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(400, state.audio.ctx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.1, state.audio.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, state.audio.ctx.currentTime + 0.1);
+                osc.connect(gain); gain.connect(state.audio.ctx.destination);
+                osc.start(); osc.stop(state.audio.ctx.currentTime + 0.1);
+            }
+        }
+        function toggleTTS() { 
+            ttsEnabled = !ttsEnabled; 
+            document.getElementById('tts-text').innerText = ttsEnabled ? "SUARA ON" : "SUARA OFF"; 
+            document.getElementById('tts-icon').className = ttsEnabled ? "fas fa-volume-up text-green-400" : "fas fa-volume-mute text-red-400";
+            if(!ttsEnabled) window.speechSynthesis.cancel(); 
+        }
+        function speakText(t) { 
+            if(!ttsEnabled) return; 
+            window.speechSynthesis.cancel(); 
+            const u = new SpeechSynthesisUtterance(t.replace(/Intake/gi,"In-teik").replace(/Exhaust/gi,"Ek-sos").replace(/CVT/gi,"Se-ve-te")); 
+            u.lang = 'id-ID'; u.rate = 1.1; window.speechSynthesis.speak(u); 
+        }
+        
+        // Engine Sound
+        function startSound(){
+            initAudio();
+            const c=state.audio.ctx, o=c.createOscillator(), g=c.createGain();
+            o.type='sawtooth'; o.frequency.value=40;
+            o.connect(g); g.connect(c.destination);
+            o.start(); state.audio.osc=o; state.audio.gain=g;
+        }
+        function updateSound(rpm){
+            if(!state.audio.osc) return;
+            const normalized = rpm/9000;
+            const roughness = Math.random() * 5 * normalized;
+            state.audio.osc.frequency.setTargetAtTime(35 + (normalized*200) + roughness, state.audio.ctx.currentTime, 0.1);
+            state.audio.gain.gain.setTargetAtTime(0.1 + (normalized*0.3), state.audio.ctx.currentTime, 0.1);
+        }
+        function stopSound(){
+            if(state.audio.osc){ state.audio.osc.stop(); state.audio.osc=null; }
+        }
+
+        /* --- CUSTOM MODAL --- */
+        function showModal(title, desc, type = 'alert', onConfirm = null) {
+            initAudio();
+            const m = document.getElementById('custom-modal');
+            const box = document.getElementById('custom-modal-box');
+            document.getElementById('cm-title').innerText = title;
+            document.getElementById('cm-desc').innerText = desc;
+            
+            const inpCont = document.getElementById('cm-input-container');
+            const inp = document.getElementById('cm-input');
+            const btns = document.getElementById('cm-btns');
+            
+            inp.value = '';
+            m.classList.remove('hidden');
+            setTimeout(() => box.classList.remove('scale-95'), 10);
+
+            if(type === 'prompt') {
+                inpCont.classList.remove('hidden');
+                btns.innerHTML = `
+                    <button id="cm-btn-cancel" class="bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-lg font-bold text-sm text-white flex-1">Batal</button>
+                    <button id="cm-btn-confirm" class="btn-viral px-4 py-2 rounded-lg font-bold text-sm flex-1">Konfirmasi</button>
+                `;
+                document.getElementById('cm-btn-cancel').onclick = () => closeModal();
+                document.getElementById('cm-btn-confirm').onclick = () => {
+                    if(onConfirm) onConfirm(inp.value);
+                    closeModal();
+                };
+            } else {
+                inpCont.classList.add('hidden');
+                btns.innerHTML = `<button id="cm-btn-ok" class="btn-viral px-6 py-2 rounded-lg font-bold text-sm w-full">OK</button>`;
+                document.getElementById('cm-btn-ok').onclick = () => {
+                    if(onConfirm) onConfirm();
+                    closeModal();
+                };
+            }
+        }
+        
+        function closeModal() {
+            const m = document.getElementById('custom-modal');
+            const box = document.getElementById('custom-modal-box');
+            box.classList.add('scale-95');
+            setTimeout(() => m.classList.add('hidden'), 200);
+        }
+
+        /* --- NAVIGATION & CORE --- */
+        function selectMode(m) { 
+            state.mode=m; 
+            document.getElementById('screen-mode-select').classList.add('hidden'); 
+            document.getElementById(m==='single'?'screen-home':'screen-lobby').classList.remove('hidden'); 
+        }
+        
+        function joinLobby(){ 
+            const room = document.getElementById('lobby-room').value.trim();
+            const pass = document.getElementById('lobby-pass').value;
+            const n = document.getElementById('lobby-name').value.trim();
+            const c = document.getElementById('lobby-class').value.trim();
+            const s = document.getElementById('lobby-school').value.trim();
+
+            if(!room) return showModal("PERHATIAN", "Harap masukkan Kode Ruangan!");
+            if(pass !== "12345") return showModal("PERHATIAN", "Kata sandi salah! Kata sandi bawaan adalah: 12345");
+            if(!n || !c) return showModal("PERHATIAN", "Nama dan Kelas wajib diisi!");
+            
+            state.lobby.connected = true;
+            state.user = {name:n, class:c, school:s, s1:0, s2:0, s3:0, s4:0, s5:0, total:0};
+            updateUserBadge();
+            
+            showModal("BERHASIL", `Berhasil bergabung ke Ruangan: ${room}`, 'alert', () => {
+                document.getElementById('screen-lobby').classList.add('hidden');
+                initAudio(); nav('materi'); 
+            });
+        }
+
+        function login(){ 
+            const n = document.getElementById('inp-name').value.trim(), c = document.getElementById('inp-class').value.trim(), s = document.getElementById('inp-school').value.trim();
+            if(!n || !c) return showModal("PERHATIAN", "Nama dan Kelas wajib diisi untuk keperluan pendataan nilai!");
+            state.user = {name:n, class:c, school:s, s1:0, s2:0, s3:0, s4:0, s5:0, total:0};
+            updateUserBadge();
+            initAudio(); nav('materi');
+        }
+
+        function updateUserBadge() {
+            document.getElementById('display-name').innerText = state.user.name;
+            document.getElementById('user-badge').classList.remove('hidden');
+            document.getElementById('user-badge').classList.add('flex');
+            updateScoreDisplay();
+        }
+
+        function nav(id){ 
+            if(id === 'leaderboard') { renderLeaderboard(); document.getElementById('screen-leaderboard').classList.remove('hidden'); return; }
+            if(state.sim.running && id !== 'sim') toggleEngine(); 
+            
+            document.querySelectorAll('.screen').forEach(e => { if(!e.id.includes('mode') && !e.id.includes('lobby')) e.classList.add('hidden') });
+            document.querySelectorAll('.nav-item').forEach(e => { e.classList.remove('active'); e.classList.add('text-white/60'); });
+            
+            const targetScreen = document.getElementById('screen-'+id);
+            if(targetScreen) targetScreen.classList.remove('hidden');
+            
+            const targetBtn = document.getElementById('btn-'+id);
+            if(targetBtn) { targetBtn.classList.add('active'); targetBtn.classList.remove('text-white/60'); }
+            
+            // PENTING: Update trigger isRakitScreen untuk logika rendering yang baru
+            state.isRakitScreen = (id === 'rakit');
+            state.materi.active = (id === 'materi' || id === 'rakit'); 
+            
+            if(id === 'materi' || id === 'rakit') requestAnimationFrame(loopMateri);
+            if(id === 'rakit') initRakitGame();
+        }
+
+        /* --- SCORE & LEADERBOARD --- */
+        function updateScoreDisplay(){ 
+            state.user.total = state.user.s1 + state.user.s2 + state.user.s3 + state.user.s4 + state.user.s5;
+            document.getElementById('sc-total').innerText = state.user.total; 
+            saveScore(); 
+        }
+        
+        function saveScore(){
+            if(!state.user.name) return;
+            const idx = leaderboardData.findIndex(d => d.name === state.user.name && d.class === state.user.class);
+            if(idx >= 0){ 
+                leaderboardData[idx].s1 = Math.max(leaderboardData[idx].s1, state.user.s1);
+                leaderboardData[idx].s2 = Math.max(leaderboardData[idx].s2, state.user.s2);
+                leaderboardData[idx].s3 = Math.max(leaderboardData[idx].s3, state.user.s3);
+                leaderboardData[idx].s4 = Math.max(leaderboardData[idx].s4, state.user.s4);
+                leaderboardData[idx].s5 = Math.max(leaderboardData[idx].s5, state.user.s5);
+                leaderboardData[idx].total = leaderboardData[idx].s1 + leaderboardData[idx].s2 + leaderboardData[idx].s3 + leaderboardData[idx].s4 + leaderboardData[idx].s5;
+            } else {
+                leaderboardData.push({...state.user});
+            }
+            localStorage.setItem('geoTakTSMLeaderboardV2', JSON.stringify(leaderboardData));
+        }
+
+        function renderLeaderboard(){
+            saveScore();
+            leaderboardData.sort((a,b) => b.total - a.total);
+            const b = document.getElementById('leaderboard-body'); b.innerHTML='';
+            if(leaderboardData.length===0) b.innerHTML='<tr><td colspan="8" class="text-center p-4 text-gray-400">Belum ada data nilai siswa.</td></tr>';
+            
+            leaderboardData.forEach((d,i)=>{
+                let rankTrophy = i===0 ? '<i class="fas fa-trophy text-yellow-400 mr-2"></i>' : (i===1 ? '<i class="fas fa-medal text-gray-400 mr-2"></i>' : (i===2 ? '<i class="fas fa-medal text-orange-600 mr-2"></i>' : `<span class="mr-3 text-gray-500">${i+1}.</span>`));
+                b.innerHTML+=`<tr class="border-b border-white/5 hover:bg-white/5 transition">
+                    <td class="p-3 font-bold">${rankTrophy}${d.name}</td>
+                    <td class="p-3 text-gray-300">${d.class}</td>
+                    <td class="p-3 text-center">${d.s1}</td>
+                    <td class="p-3 text-center">${d.s2}</td>
+                    <td class="p-3 text-center font-bold text-green-400">${d.s3}</td>
+                    <td class="p-3 text-center">${d.s4}</td>
+                    <td class="p-3 text-center font-bold text-pink-400">${d.s5}</td>
+                    <td class="p-3 text-center font-black text-indigo-300 text-lg">${d.total}</td>
+                </tr>`;
+            });
+        }
+
+        function verifyTeacherDownload(type='xls'){ 
+            showModal("OTORISASI GURU", "Masukkan Password Guru untuk mengunduh rekap nilai:", "prompt", (val) => {
+                if(val === TEACHER_PASS) {
+                    type === 'copy' ? copyData() : downloadXLS(); 
+                } else {
+                    setTimeout(() => showModal("GAGAL", "Kata sandi salah!"), 300);
+                }
+            });
+        }
+        
+        function downloadXLS(){
+            saveScore();
+            let csv = "Peringkat,Nama Lengkap,Kelas,Sekolah,L1 (Mesin),L2 (CVT),L3 (Rakit),L4 (Simulasi),L5 (Ujian),TOTAL SKOR\n";
+            leaderboardData.forEach((d,i)=>{
+                csv += `${i+1},"${d.name}","${d.class}","${d.school}",${d.s1},${d.s2},${d.s3},${d.s4},${d.s5},${d.total}\n`;
+            });
+            
+            // Format diubah menjadi CSV agar lebih stabil saat diunduh dari peramban
+            const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const l = document.createElement('a');
+            l.href = url; 
+            l.download = `Nilai_GeoTak_V2_${new Date().toLocaleDateString('id-ID').replace(/\//g,'-')}.csv`;
+            document.body.appendChild(l); l.click(); document.body.removeChild(l);
+            URL.revokeObjectURL(url);
+        }
+
+        function copyData(){
+            saveScore();
+            let txt = `REKAPITULASI NILAI GEO TAK V2\nPeringkat\tNama\tKelas\tSekolah\tL1(Mesin)\tL2(CVT)\tL3(Rakit)\tL4(Sim)\tL5(Ujian)\tTOTAL\n`;
+            leaderboardData.forEach((d,i)=>{
+                txt += `${i+1}\t${d.name}\t${d.class}\t${d.school}\t${d.s1}\t${d.s2}\t${d.s3}\t${d.s4}\t${d.s5}\t${d.total}\n`;
+            });
+            const el = document.createElement('textarea');
+            el.value = txt; document.body.appendChild(el); el.select(); document.execCommand('copy'); document.body.removeChild(el);
+            showModal("BERHASIL", "Data disalin! Silakan Paste (Ctrl+V) di Excel/Spreadsheet.");
+        }
+
+        /* --- LOGIC MATERI (L1 & L2) --- */
+        function setMateriTopic(t){
+            state.materi.topic = t;
+            ['4t','2t','fuel','cvt'].forEach(x => {
+                const btn = document.getElementById('tab-'+x);
+                if(x===t){
+                    btn.classList.add('bg-blue-600', 'shadow', 'text-white');
+                    btn.classList.remove('bg-transparent', 'text-gray-400', 'border-yellow-500/30');
+                    if(t==='cvt') btn.classList.replace('bg-blue-600', 'bg-yellow-600');
+                } else {
+                    btn.classList.remove('bg-blue-600', 'bg-yellow-600', 'shadow', 'text-white');
+                    btn.classList.add('bg-transparent', 'text-gray-400');
+                    if(x==='cvt') btn.classList.add('border-yellow-500/30', 'text-yellow-500');
+                }
+            });
+            
+            ['content-4t','content-2t','content-fuel','content-cvt'].forEach(x => document.getElementById(x).classList.add('hidden'));
+            document.getElementById('content-'+t).classList.remove('hidden');
+            
+            let label = "4-TAK SOHC";
+            if(t==='2t') label="2-TAK"; else if(t==='fuel') label="SISTEM BAHAN BAKAR"; else if(t==='cvt') label="TRANSMISI CVT";
+            document.getElementById('viz-mode').innerText = label;
+            
+            if(t==='fuel') state.materi.fuelView = 'carb';
+            state.particles = []; 
+        }
+
+        function triggerMateriQuiz(topic, idx){
+            state.materi.topic = topic;
+            if(topic==='4t') state.materi.targetAngle = [90,270,450,630][idx];
+            else if(topic==='2t') state.materi.targetAngle = [90,270][idx];
+            else if(topic==='fuel') state.materi.fuelView = idx===0?'carb':'inj';
+            else if(topic==='cvt') state.materi.cvtRpm = idx===0? 1000 : 7000;
+            
+            document.querySelectorAll('.materi-card').forEach(c=>c.classList.remove('active'));
+            const container = document.getElementById('content-'+topic);
+            if(container && container.children[idx]) container.children[idx].classList.add('active');
+
+            const d = MATERI_QUIZ[topic][idx];
+            showModalQuiz("KUIS MATERI", d.q, d.opts, d.a, (isCorrect)=>{
+                if(isCorrect){ 
+                    if(topic==='4t' || topic==='2t' || topic==='fuel') state.user.s1 += 10;
+                    if(topic==='cvt') state.user.s2 += 25;
+                    updateScoreDisplay(); 
+                }
+            });
+        }
+
+        /* --- VISUAL RENDERING (CANVAS) --- */
+        function emitParticle(x, y, color, vx, vy, life) {
+            state.particles.push({x, y, color, vx, vy, life, maxLife: life, size: Math.random()*3+2});
+        }
+        function drawParticles(ctx) {
+            for(let i=state.particles.length-1; i>=0; i--) {
+                let p = state.particles[i];
+                p.x += p.vx; p.y += p.vy; p.life--;
+                p.size *= 0.95; 
+                ctx.globalAlpha = Math.max(0, p.life/p.maxLife);
+                ctx.fillStyle = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); ctx.fill();
+                ctx.globalAlpha = 1.0;
+                if(p.life <= 0 || p.size < 0.5) state.particles.splice(i, 1);
+            }
+        }
+
+        function loopMateri(){
+            if(!state.materi.active) return;
+            // PERBAIKAN: Gunakan flag state.isRakitScreen dengan tepat untuk menunjuk elemen canvas
+            const cvs = document.getElementById(state.isRakitScreen ? 'rakitCanvas' : 'materiCanvas');
+            if(!cvs) return requestAnimationFrame(loopMateri);
+            
+            const ctx = cvs.getContext('2d');
+            if(cvs.width !== cvs.clientWidth || cvs.height !== cvs.clientHeight){ 
+                cvs.width=cvs.clientWidth; 
+                cvs.height=cvs.clientHeight; 
+            }
+            ctx.clearRect(0,0,cvs.width,cvs.height);
+            
+            // PERBAIKAN: Skala responsif baru agar bagian head mesin (Klep, Noken, Busi) tidak terpotong di atas layar
+            const s = Math.min(cvs.width/300, cvs.height/400); 
+            if(s <= 0 || !isFinite(s)) return requestAnimationFrame(loopMateri);
+
+            // Posisi tengah vertikal diturunkan ke bawah agar head mesin terlihat sempurna
+            const engineCy = cvs.height/2 + 120*s;
+
+            // Jika sedang di layar Rakit
+            if(state.isRakitScreen) {
+                // Gambar mesin dengan style blueprint transparan dan label mati untuk Rakit Game
+                drawEngine(ctx, cvs.width/2, engineCy, s, 0, '4t', true, 'inj', 0, false, false);
+                drawParticles(ctx);
+                requestAnimationFrame(loopMateri);
+                return;
+            }
+
+            // Jika sedang di Layar Materi
+            if(state.materi.topic === 'cvt') {
+                drawCVT(ctx, cvs.width/2, cvs.height/2, s, state.materi.cvtRpm);
+            } else {
+                if(state.materi.topic === 'fuel'){
+                    state.materi.angle += 3; 
+                } else {
+                    let diff = state.materi.targetAngle - state.materi.angle;
+                    if(Math.abs(diff) > 1) state.materi.angle += diff*0.05; else state.materi.angle = state.materi.targetAngle;
+                }
+                drawEngine(ctx, cvs.width/2, engineCy, s, state.materi.angle, state.materi.topic==='fuel'?'4t':state.materi.topic, true, state.materi.fuelView, 50, true, true);
+            }
+            
+            drawParticles(ctx);
+            requestAnimationFrame(loopMateri);
+        }
+
+        function drawCVT(ctx, cx, cy, s, rpm) {
+            const time = Date.now() / 1000;
+            const ratio = Math.min(1, (rpm - 1000) / 6000);
+            
+            const rFrontBase = 40*s; const rFrontEff = rFrontBase + (ratio * 20*s);
+            const rBackBase = 60*s; const rBackEff = rBackBase - (ratio * 20*s);
+            
+            const d = 150*s;
+            const x1 = cx - d/2; const x2 = cx + d/2;
+            
+            ctx.strokeStyle = "#1f2937"; ctx.lineWidth = 15*s; ctx.lineJoin = "round";
+            ctx.beginPath();
+            ctx.moveTo(x1, cy - rFrontEff);
+            ctx.lineTo(x2, cy - rBackEff);
+            ctx.arc(x2, cy, rBackEff, -Math.PI/2, Math.PI/2);
+            ctx.lineTo(x1, cy + rFrontEff);
+            ctx.arc(x1, cy, rFrontEff, Math.PI/2, -Math.PI/2);
+            ctx.stroke();
+
+            ctx.strokeStyle = "#4b5563"; ctx.lineWidth = 2*s; ctx.setLineDash([5*s, 5*s]); ctx.lineDashOffset = -(time * (rpm/100) * s);
+            ctx.stroke(); ctx.setLineDash([]);
+
+            const drawPulley = (x, y, r, label, speedMultiplier, isFront) => {
+                ctx.save(); ctx.translate(x, y); ctx.rotate(time * speedMultiplier * (rpm/100));
+                
+                ctx.fillStyle = "#94a3b8"; ctx.beginPath(); ctx.arc(0, 0, r + 5*s, 0, Math.PI*2); ctx.fill();
+                const g = ctx.createRadialGradient(0,0,0, 0,0,r); g.addColorStop(0,"#475569"); g.addColorStop(1,"#cbd5e1");
+                ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI*2); ctx.fill();
+                
+                ctx.strokeStyle = "#334155"; ctx.lineWidth = 3*s;
+                for(let i=0; i<6; i++) {
+                    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(r, 0); ctx.stroke();
+                    ctx.rotate(Math.PI/3);
+                }
+                
+                ctx.fillStyle = "#1e293b"; ctx.beginPath(); ctx.arc(0,0,8*s, 0, Math.PI*2); ctx.fill();
+                
+                if(isFront) {
+                    const rollerR = 15*s + (ratio * 15*s); 
+                    ctx.fillStyle = "#fbbf24";
+                    for(let i=0; i<6; i++) {
+                        ctx.beginPath(); ctx.arc(rollerR, 0, 4*s, 0, Math.PI*2); ctx.fill();
+                        ctx.rotate(Math.PI/3);
+                    }
+                }
+                ctx.restore();
+
+                ctx.fillStyle = "#fff"; ctx.font = `bold ${12*s}px sans-serif`; ctx.textAlign = "center";
+                ctx.fillText(label, x, y + r + 30*s);
+            };
+
+            drawPulley(x1, cy, rFrontBase+10*s, "Puli Depan (Drive)", 1, true);
+            drawPulley(x2, cy, rBackBase+10*s, "Puli Belakang (Driven)", rFrontEff/rBackEff, false);
+
+            ctx.fillStyle = "#fbbf24"; ctx.font = `bold ${16*s}px sans-serif`; ctx.textAlign="center";
+            ctx.fillText(ratio < 0.5 ? "RPM RENDAH (Torsi Besar)" : "RPM TINGGI (Kecepatan Tinggi)", cx, cy - 100*s);
+        }
+
+        // PERBAIKAN: Tambahkan ctx.save() dan ctx.restore() pada helper ini agar style tidak bocor
+        function drawDashedZone(ctx, x, y, w, h, isCircle=false) {
+            ctx.save();
+            ctx.strokeStyle = "rgba(56, 189, 248, 0.8)"; ctx.setLineDash([6, 6]); ctx.lineWidth = 2;
+            ctx.beginPath();
+            if (isCircle) { ctx.arc(x, y, w, 0, Math.PI*2); } else { ctx.rect(x - w/2, y - h/2, w, h); }
+            ctx.stroke(); 
+            ctx.setLineDash([]);
+            ctx.fillStyle = "rgba(56, 189, 248, 0.15)";
+            if(isCircle) { ctx.beginPath(); ctx.arc(x,y,w,0,Math.PI*2); ctx.fill(); } else { ctx.fillRect(x-w/2, y-h/2, w, h); }
+            ctx.restore();
+        }
+
+        function drawEngine(ctx,cx,cy,s,angle,mode,xray,fuelType,throttle,labels,showArrows) { 
+            if (!isFinite(s) || s <= 0) return;
+            const isRakit = state.isRakitScreen;
+            const matched = state.rakit.matchedParts;
+
+            const rad = (angle*Math.PI)/180; const crankR = 40*s; const rodL = 110*s; 
+            const rodAngleVal = Math.asin((Math.sin(rad)*crankR)/rodL);
+            const pistonPinY = cy-(Math.cos(rad)*crankR)-(Math.cos(rodAngleVal)*rodL); 
+            const cylTop = cy-240*s; 
+            
+            let cycle = angle % (mode==='4t'?720:360); 
+            let gasCol = null, spark = false, inOpen = false, exOpen = false; 
+            
+            if(mode==='4t'){ 
+                inOpen = cycle < 180; 
+                exOpen = cycle > 540;
+                if(cycle < 180) gasCol = xray ? "rgba(59,130,246,0.4)" : null; 
+                else if(cycle < 360) gasCol = xray ? `rgba(59,130,246,${0.4+(cycle-180)/360})` : null; 
+                else if(cycle < 540){ if(cycle < 380) spark = true; gasCol = xray ? "rgba(239,68,68,0.7)" : null; } 
+                else gasCol = xray ? "rgba(100,100,100,0.6)" : null; 
+            } else { 
+                if(cycle > 340 || cycle < 20) spark = true; 
+                gasCol = xray ? (cycle>0 && cycle<120 ? "rgba(239,68,68,0.7)" : "rgba(59,130,246,0.4)") : null;
+            } 
+
+            if(mode==='4t') {
+                ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.moveTo(cx-50*s, cylTop); ctx.quadraticCurveTo(cx-80*s, cylTop, cx-80*s, cylTop-40*s); ctx.lineTo(cx-70*s, cylTop-40*s); ctx.quadraticCurveTo(cx-70*s, cylTop-10*s, cx-50*s, cylTop-10*s); ctx.fill(); 
+                ctx.fillStyle = "#64748b"; ctx.beginPath(); ctx.moveTo(cx+50*s, cylTop); ctx.quadraticCurveTo(cx+80*s, cylTop, cx+80*s, cylTop-40*s); ctx.lineTo(cx+70*s, cylTop-40*s); ctx.quadraticCurveTo(cx+70*s, cylTop-10*s, cx+50*s, cylTop-10*s); ctx.fill(); 
+            }
+
+            if(gasCol && isFinite(cylTop) && isFinite(pistonPinY) && !isRakit){
+                const gr=ctx.createLinearGradient(0,cylTop,0,pistonPinY);gr.addColorStop(0,gasCol);gr.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=gr;ctx.fillRect(cx-48*s,cylTop,96*s,pistonPinY-40*s-cylTop);
+            } 
+            
+            const bGr=ctx.createLinearGradient(cx-60*s,0,cx+60*s,0);bGr.addColorStop(0,"#334155");bGr.addColorStop(0.5,"#94a3b8");bGr.addColorStop(1,"#1e293b"); 
+            if(!xray){ctx.fillStyle=bGr;ctx.fillRect(cx-60*s,cylTop,120*s,cy-cylTop+50*s);}
+            else{ctx.strokeStyle="rgba(255,255,255,0.3)";ctx.lineWidth=3;ctx.strokeRect(cx-50*s,cylTop,100*s,cy-cylTop+50*s);} 
+            
+            const pY = pistonPinY-40*s; 
+            if(!isRakit || matched.includes('piston')) {
+                const pGr=ctx.createLinearGradient(cx-48*s,0,cx+48*s,0);pGr.addColorStop(0,"#475569");pGr.addColorStop(0.5,"#f1f5f9");pGr.addColorStop(1,"#475569"); 
+                ctx.fillStyle=pGr;ctx.beginPath();ctx.roundRect(cx-48*s,pY,96*s,50*s,5);ctx.fill(); 
+                ctx.strokeStyle="#1e293b"; ctx.lineWidth=3*s; 
+                ctx.beginPath(); ctx.moveTo(cx-48*s, pY+10*s); ctx.lineTo(cx+48*s, pY+10*s); ctx.stroke(); 
+                ctx.beginPath(); ctx.moveTo(cx-48*s, pY+16*s); ctx.lineTo(cx+48*s, pY+16*s); ctx.stroke(); 
+                
+                ctx.save();ctx.translate(cx,pistonPinY);ctx.rotate(-rodAngleVal);
+                ctx.fillStyle="#9ca3af";ctx.fillRect(-8*s,0,16*s,rodL);
+                ctx.fillStyle="#1e293b";ctx.beginPath();ctx.arc(0,0,12*s,0,Math.PI*2);ctx.fill(); 
+                ctx.restore(); 
+            } else if (isRakit) {
+                drawDashedZone(ctx, cx, pY+25*s, 96*s, 50*s);
+                state.rakit.zones.piston = {x: cx, y: pY+25*s, r: 70*s};
+            }
+            
+            if(!isRakit || matched.includes('crank')) {
+                ctx.save();ctx.translate(cx,cy);ctx.rotate(rad);
+                const crankGr=ctx.createLinearGradient(-45*s,0,45*s,0);crankGr.addColorStop(0,"#4b5563");crankGr.addColorStop(1,"#1f2937");
+                ctx.fillStyle=crankGr;ctx.beginPath();ctx.arc(0,0,45*s,Math.PI,0);ctx.lineTo(0,-10*s);ctx.lineTo(-45*s,0);ctx.fill();
+                ctx.fillStyle="#e2e8f0";ctx.beginPath();ctx.arc(0,0,15*s,0,Math.PI*2);ctx.fill(); 
+                ctx.restore(); 
+            } else if (isRakit) {
+                drawDashedZone(ctx, cx, cy, 50*s, 0, true);
+                state.rakit.zones.crank = {x: cx, y: cy, r: 70*s};
+            }
+            
+            if(mode==='4t'){ 
+                const drawValve = (x,y,isOpen) => {
+                    const f = isOpen ? 12*s : 0;
+                    ctx.fillStyle="#94a3b8"; ctx.fillRect(x-2*s,y-30*s,4*s,30*s+f); 
+                    ctx.beginPath();ctx.moveTo(x-10*s,y+f);ctx.lineTo(x+10*s,y+f);ctx.lineTo(x,y+6*s+f);ctx.fill(); 
+                    ctx.strokeStyle="#cbd5e1";ctx.lineWidth=2;ctx.beginPath();
+                    let sy=y-30*s, h=isOpen?3*s:5*s; ctx.moveTo(x-6*s,sy);
+                    for(let i=0;i<5;i++){ctx.lineTo(x+6*s,sy+(i*h)+h/2);ctx.lineTo(x-6*s,sy+(i+1)*h);}ctx.stroke();
+                };
+                
+                if(!isRakit || matched.includes('valve')) {
+                    drawValve(cx-20*s, cylTop, inOpen); 
+                    drawValve(cx+20*s, cylTop, exOpen); 
+                } else if (isRakit) {
+                    drawDashedZone(ctx, cx-20*s, cylTop-10*s, 20*s, 40*s);
+                    drawDashedZone(ctx, cx+20*s, cylTop-10*s, 20*s, 40*s);
+                    state.rakit.zones.valve = {x: cx, y: cylTop-10*s, r: 60*s}; 
+                }
+                
+                const camR = (angle/2)*Math.PI/180; 
+                const drawCam = (x,y,r,offset) => {
+                    ctx.save();ctx.translate(x,y);ctx.rotate(r+offset);
+                    ctx.fillStyle="#64748b";ctx.beginPath();ctx.ellipse(0,0,12*s,18*s,0,0,Math.PI*2);ctx.fill();
+                    ctx.fillStyle="#1e293b";ctx.beginPath();ctx.arc(0,0,6*s,0,Math.PI*2);ctx.fill();
+                    ctx.restore();
+                };
+                
+                if(!isRakit || matched.includes('cam')) {
+                    drawCam(cx-20*s, cylTop-45*s, camR, Math.PI/2); 
+                    drawCam(cx+20*s, cylTop-45*s, camR, 0); 
+                } else if (isRakit) {
+                    drawDashedZone(ctx, cx-20*s, cylTop-45*s, 30*s, 0, true);
+                    drawDashedZone(ctx, cx+20*s, cylTop-45*s, 30*s, 0, true);
+                    state.rakit.zones.cam = {x: cx, y: cylTop-45*s, r: 60*s}; 
+                }
+                
+                if(throttle > 0 || state.sim.running || showArrows) {
+                    if(inOpen && Math.random() > 0.5 && !isRakit) {
+                        for(let i=0; i<3; i++) emitParticle(cx-30*s + (Math.random()*20*s), cylTop+10*s, "rgba(56, 189, 248, 0.6)", (Math.random()-0.5)*2, Math.random()*5+2, 10);
+                    }
+                    if(exOpen && !isRakit) {
+                        for(let i=0; i<4; i++) emitParticle(cx+60*s, cylTop-20*s + (Math.random()*10*s), "rgba(100, 116, 139, 0.5)", Math.random()*3+2, (Math.random()-0.5)*2, 20);
+                    }
+                }
+
+                const fX=cx-90*s; const fY=cylTop-15*s; 
+                if(fuelType==='carb'){ 
+                    ctx.fillStyle="#a1a1aa";ctx.fillRect(fX,fY,40*s,25*s); 
+                    ctx.fillStyle="#fbbf24";ctx.save();ctx.translate(fX+20*s,fY+12*s);ctx.rotate((throttle/100)*(Math.PI/2));ctx.fillRect(-2*s,-10*s,4*s,20*s);ctx.restore(); 
+                    if(labels && !isRakit) drawLabel(ctx,fX-10*s,fY-10*s,"Karburator",s); 
+                } else { 
+                    ctx.save();ctx.translate(cx-40*s,cylTop-30*s);ctx.rotate(0.5);
+                    ctx.fillStyle="#111";ctx.fillRect(0,0,12*s,22*s); 
+                    ctx.fillStyle="#ef4444";ctx.fillRect(2*s,22*s,8*s,6*s); 
+                    ctx.restore();
+                    if(labels && !isRakit) drawLabel(ctx,cx-70*s,cylTop-50*s,"Injektor",s); 
+                } 
+            } 
+            
+            if(!isRakit || matched.includes('spark')) {
+                ctx.fillStyle="#f8fafc";ctx.fillRect(cx-5*s,cylTop-20*s,10*s,20*s); 
+                ctx.fillStyle="#1e293b";ctx.fillRect(cx-3*s,cylTop,6*s,5*s); 
+                if(spark && !isRakit){
+                    for(let i=0; i<2; i++) emitParticle(cx, cylTop+5*s, "#fef08a", (Math.random()-0.5)*10, (Math.random()-0.5)*10, 5);
+                    ctx.shadowBlur=20;ctx.shadowColor="#fbbf24";ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.beginPath();
+                    for(let k=0;k<4;k++){ctx.moveTo(cx,cylTop+5*s);ctx.lineTo(cx+(Math.random()-0.5)*30*s,cylTop+15*s+(Math.random()*15*s));}ctx.stroke();
+                    ctx.shadowBlur=0;
+                    if(labels) drawLabel(ctx,cx+40*s,cylTop,"Busi Meletik!",s,true);
+                } 
+            } else if (isRakit) {
+                drawDashedZone(ctx, cx, cylTop-10*s, 15*s, 30*s);
+                state.rakit.zones.spark = {x: cx, y: cylTop-10*s, r: 50*s};
+            }
+            
+            if(labels && state.mode !== 'rakit'){
+                drawLabel(ctx,cx+60*s,pY+25*s,"Piston",s);
+                drawLabel(ctx,cx,cy+55*s,"Kruk As",s);
+                if(mode==='4t') {
+                    drawLabel(ctx,cx-50*s,cylTop-65*s,"Noken As IN",s);
+                    drawLabel(ctx,cx+50*s,cylTop-65*s,"Klep EX",s);
+                }
+            } 
+        }
+
+        function drawLabel(c,x,y,t,s,isAlert){
+            c.font=`bold ${11*s}px sans-serif`; c.fillStyle = isAlert ? "#ef4444" : "#fbbf24"; c.fillText(t,x,y);
+            c.strokeStyle="rgba(255,255,255,0.5)"; c.lineWidth=1.5; c.beginPath(); c.moveTo(x,y+3*s); c.lineTo(x-15*s,y+15*s); c.stroke();
+        }
+
+        /* --- GAME RAKIT LOGIC --- */
+        function initRakitGame() {
+            state.rakit.score = 0; state.rakit.matchedParts = []; state.rakit.selectedPart = null;
+            document.getElementById('rakit-score').innerText = '0';
+            document.getElementById('rakit-tutor').innerHTML = `
+                <span class="bg-blue-600/80 px-4 py-2 rounded-full text-xs font-bold shadow-lg animate-pulse text-white">
+                    <i class="fas fa-hand-pointer mr-2"></i> Klik komponen di kiri, lalu klik area putus-putus pada mesin!
+                </span>
+            `;
+            
+            const pc = document.getElementById('parts-container'); pc.innerHTML = '';
+            state.rakit.parts.forEach(p => {
+                const btn = document.createElement('button');
+                btn.id = `part-btn-${p.id}`;
+                btn.className = "part-item w-full p-2 bg-white/10 rounded-lg text-sm md:text-base font-bold text-white border border-white/20 hover:bg-white/20 text-left flex items-center";
+                btn.innerHTML = `${p.svg} <span>${p.name}</span>`;
+                btn.onclick = () => { playClick(); selectRakitPart(p.id); };
+                pc.appendChild(btn);
+            });
+        }
+
+        function selectRakitPart(id) {
+            document.querySelectorAll('.part-item').forEach(e => {
+                if(!e.classList.contains('matched')) {
+                    e.classList.remove('selected', 'bg-yellow-400', 'text-black');
+                    e.classList.add('bg-white/10', 'text-white');
+                }
+            });
+            const btn = document.getElementById(`part-btn-${id}`);
+            if(btn && !btn.classList.contains('matched')) {
+                btn.classList.add('selected', 'bg-yellow-400', 'text-black');
+                btn.classList.remove('bg-white/10', 'text-white');
+                state.rakit.selectedPart = id;
+                
+                // Tambahan Visual Bantuan untuk UX
+                document.getElementById('rakit-tutor').innerHTML = `
+                    <span class="bg-yellow-500/90 px-4 py-2 rounded-full text-xs font-bold shadow-lg animate-pulse text-black">
+                        <i class="fas fa-crosshairs mr-2"></i> Sekarang, klik pada area putus-putus yang sesuai pada gambar mesin!
+                    </span>
+                `;
+            }
+        }
+
+        function handleRakitClick(e) {
+            if(!state.isRakitScreen) return;
+            
+            if(!state.rakit.selectedPart) {
+                speakText("Silakan pilih komponen di sebelah kiri terlebih dahulu.");
+                return;
+            }
+            
+            const cvs = document.getElementById('rakitCanvas');
+            const rect = cvs.getBoundingClientRect();
+            // Skala internal disamakan dengan view
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            let hit = null;
+            for(const [id, zone] of Object.entries(state.rakit.zones)) {
+                if(state.rakit.matchedParts.includes(id)) continue;
+                const dist = Math.hypot(x - zone.x, y - zone.y);
+                if(dist < zone.r) {
+                    hit = id;
+                    break;
+                }
+            }
+            
+            if(hit) {
+                if(hit === state.rakit.selectedPart) {
+                    state.rakit.matchedParts.push(hit);
+                    state.rakit.score += 10;
+                    document.getElementById('rakit-score').innerText = state.rakit.score;
+                    speakText("Benar");
+                    
+                    const btn = document.getElementById(`part-btn-${hit}`);
+                    btn.classList.remove('selected', 'bg-yellow-400', 'text-black');
+                    btn.classList.add('matched', 'bg-green-600', 'text-white');
+                    const partData = state.rakit.parts.find(p=>p.id===hit);
+                    btn.innerHTML = `<i class="fas fa-check-circle text-white text-2xl mr-3"></i> <span>${partData.name}</span>`;
+                    
+                    state.rakit.selectedPart = null;
+                    document.getElementById('rakit-tutor').innerHTML = `
+                        <span class="bg-green-500/90 px-4 py-2 rounded-full text-xs font-bold shadow-lg text-white">
+                            <i class="fas fa-check mr-2"></i> Tepat sekali! Lanjutkan memilih komponen lainnya.
+                        </span>
+                    `;
+                    
+                    for(let i=0;i<15;i++) emitParticle(x, y, "#4ade80", (Math.random()-0.5)*15, (Math.random()-0.5)*15, 25);
+
+                    if(state.rakit.matchedParts.length === state.rakit.parts.length) {
+                        setTimeout(() => {
+                            state.user.s3 = state.rakit.score;
+                            updateScoreDisplay();
+                            showModalQuiz("PERMAINAN SELESAI!", "Luar biasa! Anda telah berhasil merakit komponen utama mesin 4-Tak dengan tepat.", ["LANJUTKAN BELAJAR"], 0, () => {});
+                        }, 500);
+                    }
+                } else {
+                    speakText("Posisi belum tepat.");
+                    for(let i=0;i<8;i++) emitParticle(x, y, "#ef4444", (Math.random()-0.5)*8, (Math.random()-0.5)*8, 15);
+                }
+            }
+        }
+
+        function resetRakit() {
+            initRakitGame();
+        }
+
+        /* --- SIMULATION LOGIC --- */
+        function toggleChallengeMode(){
+            state.sim.challengeMode = !state.sim.challengeMode;
+            const btn = document.getElementById('btn-challenge');
+            if(state.sim.challengeMode){
+                btn.classList.replace('bg-slate-800', 'bg-indigo-600');
+                btn.classList.add('animate-pulse');
+                btn.innerHTML = '<i class="fas fa-gamepad text-white"></i> MODE KUIS AKTIF (Klik Tombol Konfigurasi)';
+                speakText("Mode Kuis diaktifkan. Klik tombol konfigurasi di atas untuk menjawab.");
+            } else {
+                btn.classList.replace('bg-indigo-600', 'bg-slate-800');
+                btn.classList.remove('animate-pulse');
+                btn.innerHTML = '<i class="fas fa-gamepad text-purple-400"></i> MODE KUIS AKTIF';
+            }
+        }
+
+        function handleSimButton(type){
+            if(type==='4t'||type==='2t'){
+                state.sim.mode=type;
+                document.getElementById('btn-mode-4t').className = type==='4t'?"flex-1 py-1.5 rounded bg-blue-600 font-bold text-[10px] shadow text-white":"flex-1 py-1.5 rounded bg-white/5 text-gray-400 font-bold text-[10px]";
+                document.getElementById('btn-mode-2t').className = type==='2t'?"flex-1 py-1.5 rounded bg-blue-600 font-bold text-[10px] shadow text-white":"flex-1 py-1.5 rounded bg-white/5 text-gray-400 font-bold text-[10px]";
+            } else {
+                state.sim.fuel=type;
+                document.getElementById('btn-carb').className = type==='carb'?"flex-1 py-1.5 bg-yellow-600 rounded font-bold text-[10px] shadow text-white":"flex-1 py-1.5 bg-white/5 text-gray-400 rounded font-bold text-[10px]";
+                document.getElementById('btn-inj').className = type==='inj'?"flex-1 py-1.5 bg-yellow-600 rounded font-bold text-[10px] shadow text-white":"flex-1 py-1.5 bg-white/5 text-gray-400 rounded font-bold text-[10px]";
+            }
+
+            if(state.sim.challengeMode){
+                if(state.sim.running) toggleEngine();
+                const qData = SIM_QUESTIONS_MAP[type];
+                if(qData){
+                    showModalQuiz("TANTANGAN SIMULASI", qData.q, qData.opts, qData.a, (isCorrect)=>{
+                        if(isCorrect){ 
+                            state.user.s4 += 25; updateScoreDisplay();
+                            const rpm = document.getElementById('rpm-display');
+                            rpm.style.color = '#4ade80'; rpm.innerText = "BENAR!";
+                            setTimeout(()=>{ rpm.style.color='#22d3ee'; rpm.innerText='0'; }, 1500);
+                        }
+                    });
+                }
+            }
+        }
+
+        function toggleEngine(){
+            const b = document.getElementById('btn-start');
+            state.sim.running = !state.sim.running;
+            if(state.sim.running){
+                b.innerHTML = '<i class="fas fa-stop"></i> MATIKAN MESIN'; 
+                b.classList.replace('btn-viral','bg-red-600'); b.classList.add('shadow-[0_0_15px_rgba(220,38,38,0.6)]');
+                state.sim.rpm = 1000; state.sim.slowStart = true; state.sim.slowCount = 0;
+                startSound(); requestAnimationFrame(loopSim);
+            } else {
+                b.innerHTML = '<i class="fas fa-power-off"></i> HIDUPKAN MESIN'; 
+                b.classList.add('btn-viral'); b.classList.remove('bg-red-600', 'shadow-[0_0_15px_rgba(220,38,38,0.6)]');
+                stopSound(); state.particles = [];
+            }
+        }
+
+        function loopSim(){
+            const cvs = document.getElementById('simCanvas');
+            if(!cvs) return;
+            const ctx = cvs.getContext('2d');
+            
+            if(!state.sim.running){ 
+                ctx.clearRect(0,0,cvs.width,cvs.height); 
+                document.getElementById('rpm-display').innerText = '0';
+                return; 
+            }
+            
+            if(cvs.width !== cvs.clientWidth){ cvs.width=cvs.clientWidth; cvs.height=cvs.clientHeight; }
+            
+            const thr = parseInt(document.getElementById('throttle').value);
+            document.getElementById('throttle-val').innerText = thr + '%';
+            
+            let targetRpm = 1000 + (thr*80); 
+            if(state.sim.slowStart){ 
+                state.sim.slowCount++; targetRpm = 400; 
+                if(state.sim.slowCount > 80) state.sim.slowStart = false; 
+            }
+            state.sim.rpm += (targetRpm - state.sim.rpm) * 0.1;
+            document.getElementById('rpm-display').innerText = Math.floor(state.sim.rpm);
+            updateSound(state.sim.rpm);
+
+            let spd = (state.sim.rpm/60) * 6;
+            if(document.getElementById('check-slow').checked) spd /= 10;
+            state.sim.angle += spd;
+
+            // PERBAIKAN: Gunakan skala yang sama dengan materi agar bagian head mesin terlihat
+            const s = Math.min(cvs.width/300, cvs.height/400);
+            const engineCy = cvs.height/2 + 120*s;
+
+            ctx.clearRect(0,0,cvs.width,cvs.height);
+            let shake = state.sim.rpm > 4000 ? (Math.random()-0.5)*3 : (state.sim.rpm > 1000 ? (Math.random()-0.5)*1 : 0);
+            ctx.save(); ctx.translate(shake,shake);
+            
+            drawEngine(ctx, cvs.width/2, engineCy, s, state.sim.angle, state.sim.mode, false, state.sim.fuel, thr, document.getElementById('check-labels').checked, false);
+            drawParticles(ctx);
+            
+            ctx.restore();
+            requestAnimationFrame(loopSim);
+        }
+
+        /* --- EXAM & MODAL LOGIC --- */
+        function startQuiz(){ 
+            if(!state.user.name) return showModal("PERHATIAN", "Silakan isi Data Diri di menu Beranda terlebih dahulu!"); 
+            state.quiz.idx = 0; state.user.s5 = 0; 
+            document.getElementById('quiz-intro').classList.add('hidden'); 
+            document.getElementById('quiz-area').classList.remove('hidden'); 
+            loadExamQ(); 
+        }
+        
+        function loadExamQ(){
+            const q = EXAM_QUESTIONS[state.quiz.idx]; 
+            document.getElementById('q-curr').innerText = state.quiz.idx + 1; 
+            document.getElementById('q-text').innerText = q.q;
+            document.getElementById('quiz-progress').style.width = ((state.quiz.idx+1)*10) + "%";
+            
+            const d = document.getElementById('q-opts'); d.innerHTML = '';
+            q.opts.forEach((o,i)=>{
+                const b = document.createElement('button');
+                b.className = "bg-slate-800 hover:bg-indigo-600 p-5 rounded-xl border border-white/10 font-bold text-lg md:text-xl text-left transition transform hover:scale-105 shadow-md";
+                b.innerHTML = `<span class="inline-block w-8 h-8 rounded-full bg-black/40 text-center leading-8 mr-3 text-sm">${String.fromCharCode(65+i)}</span> ${o}`;
+                b.onclick = () => { playClick(); ansExam(i); };
+                d.appendChild(b);
+            }); 
+            speakText(q.q);
+        }
+        
+        function ansExam(i){ 
+            if(i === EXAM_QUESTIONS[state.quiz.idx].a) state.user.s5 += 10; 
+            state.quiz.idx++; 
+            state.quiz.idx < EXAM_QUESTIONS.length ? loadExamQ() : endExam(); 
+        }
+        
+        function endExam(){
+            document.getElementById('quiz-area').classList.add('hidden'); 
+            document.getElementById('quiz-result').classList.remove('hidden');
+            
+            document.getElementById('res-l1').innerText = state.user.s1; 
+            document.getElementById('res-l2').innerText = state.user.s2;
+            document.getElementById('res-l3').innerText = state.user.s3; 
+            document.getElementById('res-l4').innerText = state.user.s4;
+            document.getElementById('res-exam').innerText = state.user.s5;
+            
+            updateScoreDisplay();
+            document.getElementById('res-total').innerText = state.user.total;
+            speakText("Ujian telah selesai. Selamat!");
+        }
+
+        function showModalQuiz(title, q, opts, ansIdx, cb){
+            const m = document.getElementById('mini-quiz-modal'); m.classList.remove('hidden');
+            document.getElementById('mq-type').innerText = title; 
+            document.getElementById('mq-question').innerText = q;
+            
+            const fb = document.getElementById('mq-feedback'); fb.classList.add('hidden');
+            const c = document.getElementById('mq-options'); c.innerHTML = '';
+            
+            opts.forEach((o,i)=>{
+                const b = document.createElement('button');
+                b.className = "w-full p-4 bg-slate-800 hover:bg-slate-700 border border-white/20 rounded-xl text-left font-bold text-white transition";
+                b.innerText = o;
+                b.onclick = () => {
+                    fb.classList.remove('hidden');
+                    if(i === ansIdx){
+                        b.classList.replace('bg-slate-800','bg-green-600'); 
+                        fb.innerHTML = '<i class="fas fa-check-circle"></i> BENAR!'; fb.className = "mt-4 font-black text-2xl text-green-400 animate-bounce";
+                        speakText("Benar"); cb(true);
+                    } else {
+                        b.classList.replace('bg-slate-800','bg-red-600'); 
+                        fb.innerHTML = '<i class="fas fa-times-circle"></i> SALAH!'; fb.className = "mt-4 font-black text-2xl text-red-400";
+                        speakText("Salah"); cb(false);
+                    }
+                    setTimeout(() => m.classList.add('hidden'), 1500);
+                }
+                c.appendChild(b);
+            });
+            speakText(q);
+        }
+
+        /* --- CERTIFICATE GENERATOR --- */
+        function downloadCert() {
+            if(!state.user.name) return showModal("PERHATIAN", "Data diri tidak ditemukan.");
+            const cvs=document.getElementById('certCanvas'), ctx=cvs.getContext('2d'), w=cvs.width, h=cvs.height;
+            
+            const gr=ctx.createLinearGradient(0,0,w,h); gr.addColorStop(0,"#0f172a"); gr.addColorStop(1,"#312e81"); ctx.fillStyle=gr; ctx.fillRect(0,0,w,h);
+            
+            ctx.lineWidth=8; ctx.strokeStyle = "#fbbf24"; ctx.strokeRect(20,20,w-40,h-40); 
+            ctx.lineWidth=2; ctx.strokeStyle="#fff"; ctx.strokeRect(35,35,w-70,h-70);
+            
+            ctx.textAlign="center"; 
+            ctx.fillStyle = "#fbbf24"; ctx.font="bold 45px Arial"; ctx.fillText("E-SERTIFIKAT KELULUSAN", w/2, 120);
+            ctx.fillStyle="#94a3b8"; ctx.font="22px Arial"; ctx.fillText("GEO TAK - Pembelajaran Interaktif Teknik Sepeda Motor V2", w/2, 160);
+
+            ctx.fillStyle="#38bdf8"; ctx.font="bold 18px Arial"; 
+            ctx.fillText("Telah menyelesaikan Materi Mesin, Transmisi CVT, Simulasi Praktik & Ujian Teori", w/2, 210);
+
+            ctx.fillStyle="#fff"; ctx.font="italic 25px Arial"; ctx.fillText("Diberikan dengan bangga kepada:", w/2, 280); 
+            let fontSize = state.user.name.length > 20 ? 45 : 60;
+            ctx.font=`bold ${fontSize}px Arial`; ctx.fillText(state.user.name.toUpperCase(), w/2, 350); 
+            
+            ctx.font="25px Arial"; ctx.fillStyle="#cbd5e1";
+            ctx.fillText(`Kelas: ${state.user.class} | Instansi: ${state.user.school}`, w/2, 400); 
+            
+            ctx.fillStyle="#fbbf24"; ctx.font="bold 40px Arial"; ctx.fillText(`SKOR KESELURUHAN: ${state.user.total}`, w/2, 480); 
+            
+            ctx.font="18px Arial"; ctx.fillStyle="#f8fafc";
+            ctx.fillText(`Rincian: Materi(${state.user.s1}) | CVT(${state.user.s2}) | Rakit(${state.user.s3}) | Simulasi(${state.user.s4}) | Ujian(${state.user.s5})`, w/2, 520);
+
+            ctx.textAlign="right"; ctx.font="20px Arial"; ctx.fillStyle="#fbbf24"; ctx.fillText("Instruktur TSM", w-100, 600);
+            ctx.beginPath(); ctx.moveTo(w-250, 610); ctx.lineTo(w-80, 610); ctx.stroke();
+            
+            ctx.textAlign="left"; ctx.fillStyle="#64748b"; ctx.fillText(`Tanggal Terbit: ${new Date().toLocaleDateString('id-ID')}`, 80, 620);
+            
+            const l=document.createElement('a'); l.download=`Sertifikat_GeoTakV2_${state.user.name}.png`; l.href=cvs.toDataURL(); l.click();
+        }
+
+    </script>
+</body>
+</html>
